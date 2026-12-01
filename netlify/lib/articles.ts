@@ -65,12 +65,32 @@ const FEED_TOPICS: Record<string, Topic> = {
   'https://www.jurist.org/news/feed/': 'media-law',
   'https://www.abajournal.com/news/rss': 'media-law',
   'https://news.bloomberglaw.com/rss/tech-and-telecom-law': 'media-law',
+  'https://www.chicagotribune.com/wp-json/wp/v2/posts': 'media-law',
 }
 
 // Copyright, fair use and related infringement / licensing disputes.
 // Internet and social media law stories. They are tagged and filed under Media Law.
 export const INTERNET_SOCIAL = /(internet law|social media|social network|section 230|content moderation|online (speech|platforms?|harassment|safety)|platform liability|\binternet\b|tiktok|facebook|instagram|youtube|twitter|\bx corp|meta platforms|influencer)/i
 export const INTERNET_SOCIAL_TAG = 'Internet & Social Media Law'
+
+// Stories in the "Defamation, Libel & Privacy" category are tagged with only the
+// labels that fit the story: "Defamation", "Libel" and/or "Privacy". Feed labels
+// that lump them together (e.g. "Libel and privacy") are replaced.
+const DLP_TAGS: [string, RegExp][] = [
+  ['Defamation', /(defam\w*|slander|false light|anti-slapp|reputation)/i],
+  ['Libel', /libel/i],
+  ['Privacy', /(privacy|surveillance|data protection|personal (data|information)|biometric|facial recognition|data breach|wiretap|intrusion|public disclosure|\bgdpr\b|\bccpa\b)/i],
+]
+const DLP_LABEL = /^(defamation|libel|privacy|slander)(\s*(,|&|and|\/)\s*(defamation|libel|privacy|slander))*$/i
+
+export function withDefamationPrivacyTags(topic: string, title: string, summary: string, source: string, tags: string[]): string[] {
+  if (topic !== 'defamation-privacy') return tags
+  const rest = tags.filter((t) => !DLP_LABEL.test(t.trim()))
+  const text = `${title} ${summary.slice(0, 600)} ${rest.join(' ')}`
+  let found = DLP_TAGS.filter(([, pattern]) => pattern.test(text)).map(([tag]) => tag)
+  if (!found.length) found = [/privacy|epic/i.test(source) && !/libel|defamation/i.test(source) ? 'Privacy' : 'Defamation']
+  return [...found, ...rest]
+}
 
 const COPYRIGHT = /(copyright|fair use|\bdmca\b|section 512|piracy|pirated|public domain|transformative use|digital millennium)/i
 
@@ -186,7 +206,8 @@ export function candidatesFromSnapshot(snapshot: Snapshot): Candidate[] {
   const now = new Date()
   return snapshot.feeds.flatMap((feed) => feed.items.map((item) => {
     const topic = classifyTopic(`${item.title} ${item.description.slice(0, 320)} ${item.categories.join(' ')}`, FEED_TOPICS[feed.url] ?? 'entertainment')
-    const candidate = { title: item.title, summary: item.description, source: feed.source, topic, categories: withInternetSocialTag(item.title, item.description, item.categories.slice(0, 8)) }
+    const tags = withDefamationPrivacyTags(topic, item.title, item.description, feed.source, withInternetSocialTag(item.title, item.description, item.categories.slice(0, 8)))
+    const candidate = { title: item.title, summary: item.description, source: feed.source, topic, categories: tags }
     return {
       sourceUrl: item.link, ...candidate,
       categories: [...candidate.categories, ...archiveCategories(candidate)],
@@ -198,7 +219,8 @@ export function candidatesFromSnapshot(snapshot: Snapshot): Candidate[] {
 export function curatedCandidates(): Candidate[] {
   return CURATED_STORIES.map((story) => {
     const topic = story.category as Topic
-    const candidate = { title: story.title, summary: story.summary, source: story.source, topic, categories: withInternetSocialTag(story.title, story.summary, story.tags) }
+    const tags = withDefamationPrivacyTags(topic, story.title, story.summary, story.source, withInternetSocialTag(story.title, story.summary, story.tags))
+    const candidate = { title: story.title, summary: story.summary, source: story.source, topic, categories: tags }
     return {
       sourceUrl: story.link, ...candidate,
       categories: [...candidate.categories, ...archiveCategories(candidate)],

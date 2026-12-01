@@ -14,17 +14,30 @@ type FeedFormat =
   | 'ballard-insights'
   | 'cahill-news'
   | 'duane-morris-pubs'
+  | 'wp-json-search'
 
 // Matches stories on the site's beat. General-news feeds set `onTopic: true`
 // so only their media, speech, privacy and entertainment stories are kept.
 // `onTopic: 'strict'` (used for law-firm news pages) checks only the title and
 // summary, because firm labels such as "In the Media" or "Media Coverage"
 // would otherwise let every item through.
+// `onTopic: 'law-beat'` (used for general-news papers such as the Chicago
+// Tribune) also checks only the title and summary, and keeps a story only when
+// it is about the First Amendment, defamation, libel or privacy, copyright or
+// fair use, or a legal fight involving the media or entertainment business.
 const ON_TOPIC = /\b(first amendment|free speech|free press|freedom of (the )?press|press freedom|speech|censor\w*|defamation|defam\w+|libel\w*|slander|privacy|surveillance|copyright\w*|trademark\w*|right of publicity|intellectual property|entertainment|music\w*|musician|record label|film\w*|movie\w*|hollywood|studio|streaming|broadcast\w*|television|tv|netflix|disney|journalis\w+|reporters?|newspapers?|news media|media|publish\w*|social media|social media law|social networks?|internet|internet law|online (speech|safety|platforms?|harassment)|content moderation|platform liability|section 230|tiktok|facebook|instagram|youtube|twitter|x corp|meta platforms|influencers?|deepfakes?|book ban\w*|celebrit\w+|actors?|actress|singer|rapper|artists?|sag-aftra|iatse|anti-slapp|foia|public records)\b/i
 
 // `linkPrefix` keeps only stories whose link starts with that URL, for
 // sections that have no feed of their own but appear in a broader one.
-export const FEEDS: { url: string; source: string; format?: FeedFormat; onTopic?: boolean | 'strict'; linkPrefix?: string }[] = [
+const LAW_BEAT_DIRECT = /\b(first amendment|free speech|freedom of (speech|the press|expression)|free press|press freedom|free expression|censor\w*|book bans?|prior restraint|defam\w+|libel\w*|slander\w*|privacy|surveillance|biometric\w*|data breach\w*|anti-slapp|false light|copyright\w*|fair use|dmca|piracy|pirated|trademark\w*|intellectual property|right of publicity|section 230|fcc|shield law|foia|freedom of information)\b/i
+const LAW_BEAT_LEGAL = /\b(lawsuits?|sues?|sued|suing|court|judge|jury|verdict|settle(s|d|ment)?|ruling|ruled|lawyers?|attorneys?|litigation|injunction|indict\w*|legislation|regulat\w+)\b/i
+const LAW_BEAT_MEDIA_ENT = /\b(journalis\w+|reporters?|newspapers?|news (media|outlets?|organi[sz]ations?)|broadcast\w*|tv stations?|television|publishers?|newsroom|media compan\w+|social media|tiktok|facebook|instagram|youtube|meta|podcast\w*|radio|artificial intelligence|a\.i\.|ai|hollywood|films?|movies?|studios?|streaming|netflix|disney|music|musicians?|singers?|rappers?|record labels?|celebrit\w+|actors?|actress|ticketmaster|live nation|albums?|songs?|broadway)\b/i
+
+export function onLawBeat(text: string): boolean {
+  return LAW_BEAT_DIRECT.test(text) || (LAW_BEAT_LEGAL.test(text) && LAW_BEAT_MEDIA_ENT.test(text))
+}
+
+export const FEEDS: { url: string; source: string; format?: FeedFormat; onTopic?: boolean | 'strict' | 'law-beat'; linkPrefix?: string }[] = [
   { url: 'https://www.scotusblog.com/feed/', source: 'SCOTUSblog' },
   { url: 'https://firstamendmentwatch.org/feed/', source: 'First Amendment Watch' },
   // Official RSS for nytimes.com/topic/subject/first-amendment-us-constitution
@@ -97,6 +110,11 @@ export const FEEDS: { url: string; source: string; format?: FeedFormat; onTopic?
   { url: 'https://www.jurist.org/news/feed/', source: 'JURIST', onTopic: true },
   { url: 'https://www.abajournal.com/news/rss', source: 'ABA Journal', onTopic: true },
   { url: 'https://news.bloomberglaw.com/rss/tech-and-telecom-law', source: 'Bloomberg Law · Tech & Telecom', onTopic: true },
+  // Chicago Tribune blocks automated requests for its RSS feeds, so its public
+  // WordPress posts API is read instead (latest posts plus topic searches) and
+  // narrowed to First Amendment, media, entertainment, copyright and
+  // defamation/libel/privacy stories.
+  { url: 'https://www.chicagotribune.com/wp-json/wp/v2/posts', source: 'Chicago Tribune', format: 'wp-json-search', onTopic: 'law-beat' },
 ]
 
 const MAX_ITEMS_PER_FEED = 25
@@ -413,7 +431,42 @@ function parseDuaneMorrisPubs(body: string, pageUrl: string): FeedItem[] {
   return finishItems(notUpcoming(requireItems(items, 'Duane Morris')))
 }
 
-async function fetchOne(url: string, format: FeedFormat = 'rss', linkPrefix?: string): Promise<FeedItem[]> {
+// WordPress REST API (/wp-json/wp/v2/posts): the latest posts plus searches for
+// each beat keyword, merged and newest first. The searches surface older
+// on-topic stories that have already scrolled out of the latest posts.
+const WP_SEARCHES = ['first amendment', 'free speech', 'censorship', 'defamation', 'libel', 'privacy', 'copyright', 'fair use', 'lawsuit']
+const WP_FIELDS = '_fields=date_gmt,link,title,excerpt'
+
+type WpPost = { date_gmt?: string; link?: string; title?: { rendered?: string }; excerpt?: { rendered?: string } }
+
+async function fetchWordPressPosts(apiUrl: string, source: string): Promise<FeedItem[]> {
+  const urls = [
+    `${apiUrl}?per_page=100&${WP_FIELDS}`,
+    ...WP_SEARCHES.map((q) => `${apiUrl}?search=${encodeURIComponent(q)}&per_page=30&${WP_FIELDS}`),
+  ]
+  const results = await Promise.allSettled(urls.map(async (u) => JSON.parse(await fetchText(u)) as WpPost[]))
+  const ok = results.filter((r): r is PromiseFulfilledResult<WpPost[]> => r.status === 'fulfilled' && Array.isArray(r.value))
+  if (!ok.length) {
+    const first = results.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined
+    throw first?.reason instanceof Error ? first.reason : new Error(`${source} posts API returned no data`)
+  }
+  const byLink = new Map<string, FeedItem>()
+  for (const post of ok.flatMap((r) => r.value)) {
+    const link = String(post.link ?? '').trim()
+    if (!link || byLink.has(link)) continue
+    byLink.set(link, {
+      title: plainText(post.title?.rendered ?? ''),
+      link,
+      pubDate: post.date_gmt ? toIso(`${post.date_gmt}Z`) : '',
+      author: source,
+      description: plainText(post.excerpt?.rendered ?? ''),
+      categories: [],
+    })
+  }
+  return [...byLink.values()].sort((a, b) => b.pubDate.localeCompare(a.pubDate))
+}
+
+async function fetchText(url: string): Promise<string> {
   const res = await fetch(url, {
     redirect: 'follow',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -425,7 +478,12 @@ async function fetchOne(url: string, format: FeedFormat = 'rss', linkPrefix?: st
     },
   })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  const body = await res.text()
+  return res.text()
+}
+
+async function fetchOne(url: string, source: string, format: FeedFormat = 'rss', linkPrefix?: string): Promise<FeedItem[]> {
+  if (format === 'wp-json-search') return fetchWordPressPosts(url, source)
+  const body = await fetchText(url)
   if (format === 'mandell-html') return parseMandellNews(body, url)
   if (format === 'newsweek-topic') return parseNewsweekTopic(body)
   if (format === 'dwt-insights') return parseDwtInsights(body, url)
@@ -453,8 +511,9 @@ export async function refreshFeeds(): Promise<Snapshot> {
   const feeds = await Promise.all(
     FEEDS.map(async ({ url, source, format, onTopic, linkPrefix }): Promise<FeedResult> => {
       try {
-        let items = await fetchOne(url, format, linkPrefix)
-        if (onTopic === 'strict') items = items.filter((i) => ON_TOPIC.test(`${i.title} ${i.description.slice(0, 600)}`))
+        let items = await fetchOne(url, source, format, linkPrefix)
+        if (onTopic === 'law-beat') items = finishItems(items.filter((i) => onLawBeat(`${i.title} ${i.description.slice(0, 600)}`)))
+        else if (onTopic === 'strict') items = items.filter((i) => ON_TOPIC.test(`${i.title} ${i.description.slice(0, 600)}`))
         else if (onTopic) items = items.filter((i) => ON_TOPIC.test(`${i.title} ${i.description.slice(0, 600)} ${i.categories.join(' ')}`))
         return { url, source, status: 'ok', fetchedAt: now, checkedAt: now, items }
       } catch (error) {
