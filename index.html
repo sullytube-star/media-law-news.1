@@ -479,9 +479,10 @@
             { url: 'https://www.law.com/topics/social-media/feed/', source: 'Law.com · Social Media', category: 'media-law' },
             { url: 'https://www.jurist.org/news/feed/', source: 'JURIST', category: 'media-law' },
             { url: 'https://www.abajournal.com/news/rss', source: 'ABA Journal', category: 'media-law' },
-            { url: 'https://news.bloomberglaw.com/rss/tech-and-telecom-law', source: 'Bloomberg Law · Tech & Telecom', category: 'media-law' }
+            { url: 'https://news.bloomberglaw.com/rss/tech-and-telecom-law', source: 'Bloomberg Law · Tech & Telecom', category: 'media-law' },
+            { url: 'https://www.chicagotribune.com/wp-json/wp/v2/posts', source: 'Chicago Tribune', category: 'media-law' }
         ];
-        const FEED_CACHE_KEY = 'media-law-news-live-v18';
+        const FEED_CACHE_KEY = 'media-law-news-live-v19';
         const FEED_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
         const CATEGORY_LABELS = {
@@ -639,6 +640,25 @@
             return INTERNET_SOCIAL.test(text) && !tags.includes(INTERNET_SOCIAL_TAG) ? [INTERNET_SOCIAL_TAG, ...tags] : tags;
         }
 
+        // Stories in the Defamation, Libel & Privacy category are tagged with only the
+        // labels that fit: "Defamation", "Libel" and/or "Privacy". Feed labels that
+        // lump them together (e.g. "Libel and privacy") are replaced.
+        const DLP_TAGS = [
+            ['Defamation', /(defam\w*|slander|false light|anti-slapp|reputation)/i],
+            ['Libel', /libel/i],
+            ['Privacy', /(privacy|surveillance|data protection|personal (data|information)|biometric|facial recognition|data breach|wiretap|intrusion|public disclosure|\bgdpr\b|\bccpa\b)/i]
+        ];
+        const DLP_LABEL = /^(defamation|libel|privacy|slander)(\s*(,|&|and|\/)\s*(defamation|libel|privacy|slander))*$/i;
+
+        function withDefamationPrivacyTags(category, text, source, tags) {
+            if (category !== 'defamation-privacy') return tags;
+            const rest = tags.filter(t => !DLP_LABEL.test(String(t).trim()));
+            const haystack = `${text} ${rest.join(' ')}`;
+            let found = DLP_TAGS.filter(([, pattern]) => pattern.test(haystack)).map(([tag]) => tag);
+            if (!found.length) found = [/privacy|epic/i.test(source) && !/libel|defamation/i.test(source) ? 'Privacy' : 'Defamation'];
+            return [...found, ...rest];
+        }
+
         // Refine the feed's default category using simple keyword matching
         function classifyItem(text, fallback) {
             const t = text.toLowerCase();
@@ -728,7 +748,7 @@
                 return true;
             });
             merged.sort((a, b) => new Date(b.date) - new Date(a.date));
-            newsData = merged.map((item, i) => ({ ...item, id: i + 1 }));
+            newsData = merged.map((item, i) => ({ ...item, id: i + 1, tags: withDefamationPrivacyTags(item.category, `${item.title} ${item.summary}`, item.source, item.tags || []) }));
             filterNews(currentNewsFilter);
         }
 
