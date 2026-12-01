@@ -46,13 +46,10 @@ export const FEEDS: { url: string; source: string; format?: FeedFormat; onTopic?
   // Newsweek has no RSS feed for its topic pages, so the page is scraped.
   { url: 'https://www.newsweek.com/topic/first-amendment', source: 'Newsweek · First Amendment', format: 'newsweek-topic' },
   { url: 'https://www.rcfp.org/feed/', source: 'Reporters Committee (RCFP)' },
-  // RCFP's Libel and privacy category (rcfp.org/category/libel-and-privacy/).
-  { url: 'https://www.rcfp.org/category/libel-and-privacy/feed/', source: 'RCFP · Libel & Privacy' },
   { url: 'https://www.eff.org/rss/updates.xml', source: 'EFF Deeplinks' },
   { url: 'https://deadline.com/category/legal/feed/', source: 'Deadline Legal' },
   { url: 'https://epic.org/feed/', source: 'EPIC' },
   { url: 'https://www.insideprivacy.com/feed/', source: 'Covington Inside Privacy' },
-  { url: 'https://eyeonprivacy.sheppardmullinplatform.com/feed/', source: 'Sheppard Mullin Eye on Privacy' },
   { url: 'https://harvardlawreview.org/feed/', source: 'Harvard Law Review' },
   { url: 'https://www.billboard.com/c/business/legal/feed/', source: 'Billboard Legal' },
   { url: 'https://www.law360.com/media/rss', source: 'Law360 Media & Entertainment' },
@@ -67,9 +64,7 @@ export const FEEDS: { url: string; source: string; format?: FeedFormat; onTopic?
   // Courthouse News Service site-wide feed covers all news, so it is filtered to on-topic stories.
   { url: 'https://www.courthousenews.com/feed/', source: 'Courthouse News', onTopic: true },
   // Courthouse News Service category feeds (WordPress /feed/ for each category page).
-  { url: 'https://www.courthousenews.com/category/media/feed/', source: 'Courthouse News · Media' },
   { url: 'https://www.courthousenews.com/category/entertainment/feed/', source: 'Courthouse News · Entertainment' },
-  { url: 'https://www.courthousenews.com/category/civil-rights/feed/', source: 'Courthouse News · Civil Rights' },
   { url: 'https://www.courthousenews.com/category/appeals/feed/', source: 'Courthouse News · Appeals' },
   // VERDICT News covers all legal news, so it is filtered to on-topic stories.
   { url: 'https://verdict.news/rss', source: 'VERDICT News', onTopic: true },
@@ -99,10 +94,6 @@ export const FEEDS: { url: string; source: string; format?: FeedFormat; onTopic?
   { url: 'https://www.cahill.com/news', source: 'Cahill Gordon & Reindel', format: 'cahill-news', onTopic: 'strict' },
   // Duane Morris "Recent News and Publications" page loads this JSON listing.
   { url: 'https://www.duanemorris.com/resources/data/publicationlistings_ALLSHORT.json', source: 'Duane Morris', format: 'duane-morris-pubs', onTopic: 'strict' },
-  // U.S. Copyright Office (Library of Congress) feeds.
-  { url: 'https://www.loc.gov/rss/copyright/rss.xml', source: 'U.S. Copyright Office · Updates' },
-  { url: 'https://www.loc.gov/rss/copyright/fedreg.xml', source: 'U.S. Copyright Office · Federal Register' },
-  { url: 'https://www.loc.gov/rss/copyright/legislation.xml', source: 'U.S. Copyright Office · Legislation' },
   // Internet and social media law sources. JURIST, the ABA Journal and
   // Bloomberg Law cover all of law, so only their on-topic stories are kept.
   { url: 'https://www.internetandtechnologylaw.com/feed/', source: 'Internet & Technology Law' },
