@@ -112,10 +112,10 @@
                 <!-- Desktop Nav -->
                 <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
                     <a href="#news" class="hover:text-blue-700 transition-colors">News Feed</a>
+                    <a href="#cases" class="hover:text-blue-700 transition-colors">Cases &amp; Precedents</a>
                     <a href="google-news.html" class="hover:text-blue-700 transition-colors">Google News Daily</a>
                     <a href="/category/" class="hover:text-blue-700 transition-colors">Categories</a>
                     <a href="/archive/" class="hover:text-blue-700 transition-colors">Archive</a>
-                    <a href="#cases" class="hover:text-blue-700 transition-colors">Cases &amp; Precedents</a>
                 </div>
 
                 <div class="flex items-center gap-x-3">
@@ -1463,10 +1463,10 @@
             menu.className = 'md:hidden absolute top-full left-0 right-0 bg-white border-b border-slate-200 p-6 flex flex-col gap-4 text-sm font-medium';
             menu.innerHTML = `
                 <a href="#news" onclick="this.parentElement.remove()">News Feed</a>
+                <a href="#cases" onclick="this.parentElement.remove()">Cases &amp; Precedents</a>
                 <a href="google-news.html">Google News Daily</a>
                 <a href="/category/">Categories</a>
                 <a href="/archive/">Archive</a>
-                <a href="#cases" onclick="this.parentElement.remove()">Cases &amp; Precedents</a>
             `;
             document.querySelector('nav').appendChild(menu);
         }
