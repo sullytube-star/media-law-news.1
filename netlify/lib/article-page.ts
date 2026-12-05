@@ -66,25 +66,27 @@ ${head.includes('twitter:card') ? '' : '<meta name="twitter:card" content="summa
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap');
-body { font-family: 'Inter', system-ui, sans-serif; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: 'Inter', system-ui, sans-serif; overflow-wrap: break-word; }
+img, video, iframe { max-width: 100%; height: auto; }
 .heading-serif { font-family: 'Playfair Display', Georgia, serif; }
 .category-tag { font-size: .75rem; padding: .125rem .625rem; border-radius: 9999px; font-weight: 600; letter-spacing: .025em; }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
 <header class="bg-white border-b border-slate-200">
-  <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-x-3">
-      <span class="w-9 h-9 bg-blue-900 text-white rounded-2xl flex items-center justify-center" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>
-      <span class="heading-serif text-xl text-blue-950">Media Law News</span>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-x-3">
+    <a href="/" class="flex items-center gap-x-2 sm:gap-x-3 min-w-0 shrink-0">
+      <span class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 bg-blue-900 text-white rounded-2xl flex items-center justify-center" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>
+      <span class="heading-serif text-lg sm:text-xl text-blue-950 whitespace-nowrap">Media Law News</span>
     </a>
-    <nav class="flex items-center gap-x-4 sm:gap-x-5 text-sm font-medium text-slate-600"><a href="/archive/" class="hover:text-blue-800">Archive</a><a href="/category/" class="hover:text-blue-800">Categories</a><a href="/#news" class="hidden sm:inline hover:text-blue-800">Latest news</a>
-      <button type="button" data-site-search aria-label="Search Media Law News" class="inline-flex items-center gap-x-2 rounded-3xl border border-slate-300 bg-white px-3 py-1.5 text-slate-500 hover:border-blue-600 hover:text-blue-800"><i class="fa-solid fa-magnifying-glass text-xs"></i><span class="hidden sm:inline">Search</span><kbd class="hidden md:inline text-[10px] font-mono text-slate-400 border border-slate-200 rounded px-1">/</kbd></button></nav>
+    <nav class="flex items-center gap-x-3 sm:gap-x-5 text-sm font-medium text-slate-600"><a href="/archive/" class="hover:text-blue-800">Archive</a><a href="/category/" class="hidden min-[420px]:inline hover:text-blue-800">Categories</a><a href="/#news" class="hidden sm:inline hover:text-blue-800">Latest news</a>
+      <button type="button" data-site-search aria-label="Search Media Law News" class="inline-flex items-center gap-x-2 rounded-3xl border border-slate-300 bg-white px-3 py-2 sm:py-1.5 text-slate-500 hover:border-blue-600 hover:text-blue-800"><i class="fa-solid fa-magnifying-glass text-xs"></i><span class="hidden sm:inline">Search</span><kbd class="hidden md:inline text-[10px] font-mono text-slate-400 border border-slate-200 rounded px-1">/</kbd></button></nav>
   </div>
 </header>
 ${body}
 <footer class="border-t border-slate-200 bg-white">
-  <div class="max-w-4xl mx-auto px-6 py-8 text-xs text-slate-500">Media Law News aggregates coverage from independent publishers. Headlines and summaries belong to their original sources.</div>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 text-xs text-slate-500">Media Law News aggregates coverage from independent publishers. Headlines and summaries belong to their original sources.</div>
 </footer>
 </body>
 </html>`
@@ -198,9 +200,9 @@ ${crumbs.jsonLd}`
         .join('')}</ul>`
     : ''
 
-  const body = `<main class="max-w-4xl mx-auto px-6 py-12">
+  const body = `<main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
   ${crumbs.html}
-  <article class="bg-white border border-slate-200 rounded-3xl p-8 md:p-12" data-pagefind-body data-pagefind-sort="date:${article.publishedAt.toISOString()}">
+  <article class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 md:p-12" data-pagefind-body data-pagefind-sort="date:${article.publishedAt.toISOString()}">
     <span hidden data-pagefind-filter="type:Article"></span>
     <span hidden data-pagefind-meta="date:${longDate(article.publishedAt)}"></span>
     <span hidden data-pagefind-meta="source:${escape(article.source)}"></span>
@@ -208,13 +210,13 @@ ${crumbs.jsonLd}`
       <span class="category-tag ${TOPIC_COLORS[topic] ?? 'bg-slate-100 text-slate-700'}">${escape(TOPIC_LABELS[topic] ?? 'News')}</span>
       <time class="text-sm text-slate-500" datetime="${article.publishedAt.toISOString()}">${longDate(article.publishedAt)}</time>
     </div>
-    <h1 class="heading-serif mt-5 text-3xl md:text-4xl leading-tight text-slate-950">${escape(article.title)}</h1>
+    <h1 class="heading-serif mt-5 text-2xl sm:text-3xl md:text-4xl leading-tight text-slate-950">${escape(article.title)}</h1>
     <p class="mt-4 text-sm text-slate-600">Source: <span class="font-semibold text-slate-800" data-pagefind-filter="source">${escape(article.source)}</span></p>
     ${categoryLinks}
 
     <section class="mt-8" aria-labelledby="summary-heading">
       <h2 id="summary-heading" class="text-xs font-semibold tracking-widest text-blue-700 uppercase">Summary</h2>
-      <p class="mt-3 text-lg leading-8 text-slate-700">${escape(summary)}</p>
+      <p class="mt-3 text-base sm:text-lg leading-7 sm:leading-8 text-slate-700">${escape(summary)}</p>
       ${tags}
     </section>
 
@@ -241,7 +243,7 @@ export function renderNotFoundPage(): string {
   return shell(
     'Article not found | Media Law News',
     '<meta name="robots" content="noindex">',
-    `<main class="max-w-4xl mx-auto px-6 py-24 text-center">
+    `<main class="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
   <h1 class="heading-serif text-3xl">Article not found</h1>
   <p class="mt-4 text-slate-600">We couldn't find that story. It may not have been published on Media Law News.</p>
   <a href="/#news" class="inline-block mt-8 bg-blue-900 text-white rounded-3xl px-6 py-3 text-sm font-semibold">Browse the latest news</a>
@@ -272,12 +274,12 @@ ${page < totalPages ? `<link rel="next" href="${SITE}${categoryPath(category, pa
 ${crumbs.jsonLd}`
 
   const cards = articles.map((a) => `<li>
-      <article class="bg-white border border-slate-200 hover:border-blue-200 rounded-3xl p-6 transition">
+      <article class="bg-white border border-slate-200 hover:border-blue-200 rounded-3xl p-5 sm:p-6 transition">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
           <span class="font-semibold text-blue-700">${escape(a.source)}</span>
           <time class="font-mono" datetime="${a.publishedAt.toISOString()}">${shortDate(a.publishedAt)}</time>
         </div>
-        <h2 class="mt-2 text-xl font-semibold leading-snug"><a href="${escape(articlePath(a))}" class="hover:text-blue-800">${escape(a.title)}</a></h2>
+        <h2 class="mt-2 text-lg sm:text-xl font-semibold leading-snug"><a href="${escape(articlePath(a))}" class="hover:text-blue-800">${escape(a.title)}</a></h2>
         <p class="mt-3 text-sm leading-6 text-slate-600">${escape(truncate(a.summary || 'Read the original report for full details.', 260))}</p>
         <div class="mt-4 flex flex-wrap gap-2" data-pagefind-ignore>${categoryChips(archiveCategories(a), category)}</div>
       </article>
@@ -300,13 +302,13 @@ ${crumbs.jsonLd}`
   const first = total ? (page - 1) * perPage + 1 : 0
   const last = first ? first + articles.length - 1 : 0
 
-  const body = `<main class="max-w-4xl mx-auto px-6 py-12" data-pagefind-body>
+  const body = `<main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12" data-pagefind-body>
   <span hidden data-pagefind-filter="type:Category page"></span>
   <span hidden data-pagefind-filter="category:${escape(label)}"></span>
   ${crumbs.html}
   <header>
     <p class="text-xs font-semibold tracking-widest text-blue-700 uppercase">Category</p>
-    <h1 class="heading-serif mt-2 text-4xl text-slate-950">${escape(label)}</h1>
+    <h1 class="heading-serif mt-2 text-3xl sm:text-4xl text-slate-950">${escape(label)}</h1>
     <p class="mt-3 text-slate-600 leading-7">${escape(CATEGORY_DESCRIPTIONS[category])}</p>
     <p class="mt-2 text-sm text-slate-500" data-pagefind-ignore>${total ? `Showing ${first}–${last} of ${total} ${total === 1 ? 'article' : 'articles'} · Page ${page} of ${totalPages}` : 'No articles yet'}</p>
   </header>
@@ -331,10 +333,10 @@ ${crumbs.jsonLd}`
       <div class="flex items-baseline justify-between gap-3"><h2 class="text-lg font-semibold group-hover:text-blue-800">${escape(CATEGORY_LABELS[c])}</h2><span class="text-xs font-mono text-slate-500" data-pagefind-ignore>${counts[c]} ${counts[c] === 1 ? 'article' : 'articles'}</span></div>
       <p class="mt-2 text-sm leading-6 text-slate-600">${escape(CATEGORY_DESCRIPTIONS[c])}</p>
     </a></li>`).join('\n')
-  const body = `<main class="max-w-4xl mx-auto px-6 py-12" data-pagefind-body>
+  const body = `<main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12" data-pagefind-body>
   <span hidden data-pagefind-filter="type:Category page"></span>
   ${crumbs.html}
-  <h1 class="heading-serif text-4xl text-slate-950">Categories</h1>
+  <h1 class="heading-serif text-3xl sm:text-4xl text-slate-950">Categories</h1>
   <p class="mt-3 text-slate-600">Every story on Media Law News is automatically filed into one or more of these archives.</p>
   <ul class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">${cards}</ul>
 </main>`
@@ -383,7 +385,7 @@ ${crumbs.jsonLd}`
   const disabled = (html: string) => `<span aria-disabled="true" class="inline-flex items-center gap-x-2 px-4 py-2 rounded-2xl border border-slate-100 bg-slate-50 text-sm font-semibold text-slate-300">${html}</span>`
   const prevHtml = '<i class="fa-solid fa-arrow-left text-xs"></i> Previous'
   const nextHtml = 'Next <i class="fa-solid fa-arrow-right text-xs"></i>'
-  const pagination = totalPages > 1 ? `<nav class="mt-10 flex items-center justify-between gap-4" aria-label="Pagination" data-pagefind-ignore>
+  const pagination = totalPages > 1 ? `<nav class="mt-10 flex flex-wrap items-center justify-between gap-3" aria-label="Pagination" data-pagefind-ignore>
     ${page > 1 ? navLink(page - 1, prevHtml, 'prev') : disabled(prevHtml)}
     <span class="text-sm text-slate-500">Page ${page} of ${totalPages}</span>
     ${page < totalPages ? navLink(page + 1, nextHtml, 'next') : disabled(nextHtml)}
@@ -392,12 +394,12 @@ ${crumbs.jsonLd}`
   const first = total ? (page - 1) * perPage + 1 : 0
   const last = first ? first + articles.length - 1 : 0
 
-  const body = `<main class="max-w-4xl mx-auto px-6 py-12" data-pagefind-body>
+  const body = `<main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12" data-pagefind-body>
   <span hidden data-pagefind-filter="type:Archive page"></span>
   ${crumbs.html}
   <header>
     <p class="text-xs font-semibold tracking-widest text-blue-700 uppercase">Archive</p>
-    <h1 class="heading-serif mt-2 text-4xl text-slate-950">News Archive</h1>
+    <h1 class="heading-serif mt-2 text-3xl sm:text-4xl text-slate-950">News Archive</h1>
     <p class="mt-3 text-slate-600 leading-7">Every story on Media Law News, newest first. Browse by topic on the <a href="/category/" class="text-blue-800 underline underline-offset-2">category pages</a>.</p>
     <p class="mt-2 text-sm text-slate-500" data-pagefind-ignore>${total ? `Showing ${first}–${last} of ${total} ${total === 1 ? 'article' : 'articles'} · Page ${page} of ${totalPages}` : 'No articles yet'}</p>
   </header>
