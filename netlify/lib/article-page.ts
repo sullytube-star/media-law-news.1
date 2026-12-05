@@ -408,3 +408,19 @@ ${crumbs.jsonLd}`
 </main>`
   return shell(title, head, body)
 }
+
+// Simple centered message page (subscription review, unsubscribe, etc.).
+// `body` is trusted HTML; escape any user-supplied values before passing them in.
+export function renderMessagePage(title: string, body: string, status = ''): string {
+  return shell(
+    `${title} | Media Law News`,
+    '<meta name="robots" content="noindex">',
+    `<main class="max-w-xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
+  ${status ? `<p class="text-xs font-semibold tracking-widest text-blue-800 uppercase">${escape(status)}</p>` : ''}
+  <h1 class="heading-serif text-3xl mt-2">${escape(title)}</h1>
+  <div class="mt-4 text-slate-600 space-y-4">${body}</div>
+</main>`
+  )
+}
+
+export { escape as escapeHtml }
