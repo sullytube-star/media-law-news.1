@@ -55,3 +55,23 @@ export const articles = pgTable(
     index('articles_published_idx').on(t.publishedAt),
   ]
 )
+
+// People who signed up for the weekly digest. New signups start as "pending"
+// and only receive email after the administrator approves them from the link
+// in the notification email.
+export const subscribers = pgTable(
+  'subscribers',
+  {
+    id: serial().primaryKey(),
+    name: text().notNull(),
+    email: text().notNull().unique(), // stored lower-cased
+    topics: jsonb().$type<string[]>().notNull().default([]), // Topic keys from netlify/lib/articles.ts
+    status: text().notNull().default('pending'), // pending | active | declined | unsubscribed
+    reviewToken: text('review_token').notNull(), // secret in the administrator's approve/decline link
+    unsubscribeToken: text('unsubscribe_token').notNull().unique(), // secret in every digest's unsubscribe link
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    lastDigestAt: timestamp('last_digest_at', { withTimezone: true }),
+  },
+  (t) => [index('subscribers_status_idx').on(t.status)]
+)
