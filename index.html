@@ -84,6 +84,17 @@
             font-variant-numeric: tabular-nums;
         }
 
+        html { -webkit-text-size-adjust: 100%; }
+        body { overflow-x: hidden; }
+        img, video, iframe { max-width: 100%; }
+        .no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .filter-btn { white-space: nowrap; flex-shrink: 0; }
+        @media (max-width: 640px) {
+            .section-header { font-size: 1.5rem; }
+            .legal-card:hover { transform: none; }
+        }
+
         .filter-active {
             background-color: #1e40af;
             color: white;
@@ -95,22 +106,22 @@
     <!-- Navbar -->
     <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
         <div class="max-w-screen-2xl mx-auto">
-            <div class="px-8 py-5 flex items-center justify-between">
-                <div class="flex items-center gap-x-3">
+            <div class="px-4 sm:px-6 lg:px-8 py-3 md:py-5 flex items-center justify-between gap-x-3">
+                <div class="flex items-center gap-x-3 min-w-0">
                     <!-- Logo -->
-                    <div class="flex items-center gap-x-2.5">
-                        <div class="w-10 h-10 bg-blue-900 rounded-2xl flex items-center justify-center">
-                            <i class="fa-solid fa-balance-scale text-white text-3xl"></i>
+                    <a href="/" class="flex items-center gap-x-2.5 min-w-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 bg-blue-900 rounded-2xl flex items-center justify-center">
+                            <i class="fa-solid fa-balance-scale text-white text-xl sm:text-2xl"></i>
                         </div>
                         <div>
-                            <span class="font-bold text-3xl tracking-tighter">Media Law News</span>
+                            <span class="font-bold text-xl sm:text-2xl lg:text-3xl tracking-tighter whitespace-nowrap">Media Law News</span>
                             <span class="text-xs font-mono text-slate-500 block -mt-1">EST 2026</span>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 <!-- Desktop Nav -->
-                <div class="hidden md:flex items-center gap-x-8 text-sm font-medium">
+                <div class="hidden lg:flex items-center gap-x-6 xl:gap-x-8 text-sm font-medium">
                     <a href="#news" class="hover:text-blue-700 transition-colors">News Feed</a>
                     <a href="#cases" class="hover:text-blue-700 transition-colors">Cases &amp; Precedents</a>
                     <a href="google-news.html" class="hover:text-blue-700 transition-colors">Google News Daily</a>
@@ -120,7 +131,7 @@
 
                 <div class="flex items-center gap-x-3">
                     <!-- Search -->
-                    <div class="relative hidden md:block w-72">
+                    <div class="relative hidden md:block w-64 xl:w-72">
                         <input id="global-search" 
                                type="text" 
                                placeholder="Search cases or news..." 
@@ -135,18 +146,18 @@
 
                     <!-- Mobile site search -->
                     <button type="button" data-site-search aria-label="Search Media Law News"
-                            class="md:hidden w-10 h-10 flex items-center justify-center text-slate-600 hover:text-slate-900">
+                            class="md:hidden w-10 h-10 shrink-0 flex items-center justify-center text-slate-600 hover:text-slate-900">
                         <i class="fa-solid fa-magnifying-glass text-xl" aria-hidden="true"></i>
                     </button>
                     
                     <button onclick="showSubscribeModal()"
-                            class="hidden md:flex items-center gap-x-2 px-5 py-2.5 bg-blue-900 hover:bg-blue-800 transition-colors text-white text-sm font-semibold rounded-3xl">
+                            class="hidden xl:flex items-center gap-x-2 px-5 py-2.5 bg-blue-900 hover:bg-blue-800 transition-colors text-white text-sm font-semibold rounded-3xl">
                         <i class="fa-solid fa-envelope mr-1.5"></i>
                         <span>Get Daily Digest</span>
                     </button>
                     
                     <!-- Mobile menu -->
-                    <button type="button" aria-label="Open menu" class="md:hidden w-10 h-10 flex items-center justify-center text-slate-600 hover:text-slate-900" onclick="toggleMobileMenu()">
+                    <button type="button" aria-label="Open menu" aria-controls="mobile-menu" class="lg:hidden shrink-0 w-10 h-10 flex items-center justify-center text-slate-600 hover:text-slate-900" onclick="toggleMobileMenu()">
                         <i class="fa-solid fa-bars text-xl" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -156,7 +167,7 @@
 
     <!-- Hero -->
     <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white">
-        <div class="max-w-screen-2xl mx-auto px-8 pt-16 pb-20">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-16 sm:pb-20">
             <div class="max-w-3xl">
                 <div class="inline-flex items-center gap-x-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full mb-6 border border-white/20">
                     <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
@@ -166,23 +177,23 @@
 </div></span>
                 </div>
                 
-                <h1 class="text-6xl md:text-7xl font-bold tracking-tighter leading-none mb-4 heading-serif">
+                <h1 class="text-4xl sm:text-6xl md:text-7xl break-words font-bold tracking-tighter leading-none mb-4 heading-serif">
                     Cases that shape<br>speech, content &amp;<br>creative industries.
                 </h1>
-                <p class="max-w-md text-xl text-slate-300 mb-8">
+                <p class="max-w-md text-lg sm:text-xl text-slate-300 mb-8">
                     A curated aggregator of the most important media law, entertainment law, 
                     and First Amendment developments from courts across the U.S.
                 </p>
                 
                 <div class="flex flex-wrap gap-3">
                     <button onclick="document.getElementById('news').scrollIntoView({ behavior: 'smooth' })" 
-                            class="px-8 py-4 bg-white text-slate-900 hover:bg-slate-100 font-semibold rounded-3xl flex items-center gap-x-2 transition-all active:scale-[0.985]">
+                            class="w-full sm:w-auto justify-center px-6 sm:px-8 py-3.5 sm:py-4 bg-white text-slate-900 hover:bg-slate-100 font-semibold rounded-3xl flex items-center gap-x-2 transition-all active:scale-[0.985]">
                         <span>Browse Latest News</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                     
                     <button onclick="document.getElementById('cases').scrollIntoView({ behavior: 'smooth' })" 
-                            class="px-8 py-4 border border-white/30 hover:bg-white/10 font-semibold rounded-3xl flex items-center gap-x-2 transition-all">
+                            class="w-full sm:w-auto justify-center px-6 sm:px-8 py-3.5 sm:py-4 border border-white/30 hover:bg-white/10 font-semibold rounded-3xl flex items-center gap-x-2 transition-all">
                         <span>Explore Case Database</span>
                     </button>
                 </div>
@@ -194,7 +205,7 @@
 
     <!-- Stats Bar -->
     <div class="border-b border-slate-200 bg-white">
-        <div class="max-w-screen-2xl mx-auto px-8 py-5">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center md:text-left">
                 <div>
                     <div id="stats-live" class="text-3xl font-semibold tracking-tighter stat-number">–</div>
@@ -217,8 +228,8 @@
     </div>
 
     <!-- News Feed Section -->
-    <div id="news" class="max-w-screen-2xl mx-auto px-8 pt-12 pb-8">
-        <div class="flex items-end justify-between mb-8">
+    <div id="news" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 sm:mb-8">
             <div>
                 <span class="text-blue-700 font-semibold tracking-widest text-sm">LIVE UPDATES</span>
                 <h2 class="section-header">Latest News &amp; Developments</h2>
@@ -226,7 +237,7 @@
             </div>
             
             <!-- Category Filters -->
-            <div class="hidden md:flex flex-wrap items-center gap-2 bg-white p-1 rounded-3xl shadow-sm border border-slate-200">
+            <div class="flex flex-nowrap lg:flex-wrap items-center gap-2 bg-white p-1 rounded-3xl shadow-sm border border-slate-200 overflow-x-auto max-w-full no-scrollbar">
                 <button onclick="filterNews('all')" class="filter-btn active px-5 py-1.5 text-sm font-medium rounded-3xl transition-all" data-filter="all">All</button>
                 <button onclick="filterNews('first-amendment')" class="filter-btn px-5 py-1.5 text-sm font-medium rounded-3xl transition-all" data-filter="first-amendment">First Amendment</button>
                 <button onclick="filterNews('media-law')" class="filter-btn px-5 py-1.5 text-sm font-medium rounded-3xl transition-all" data-filter="media-law">Media Law</button>
@@ -241,14 +252,14 @@
             <!-- Populated by JavaScript -->
         </div>
         
-        <div class="mt-6 text-center">
+        <div class="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2 text-center">
     <a href="/archive/"
-       class="text-sm font-semibold px-6 py-3 border border-slate-300 hover:bg-white rounded-3xl inline-flex items-center gap-x-2">
+       class="text-sm font-semibold px-6 py-3 border border-slate-300 hover:bg-white rounded-3xl inline-flex items-center justify-center gap-x-2">
         <span>View Full News Archive</span>
         <i class="fa-solid fa-external-link-alt text-xs" aria-hidden="true"></i>
     </a>
     <a href="google-news.html"
-       class="ml-2 text-sm font-semibold px-6 py-3 border border-slate-300 hover:bg-white rounded-3xl inline-flex items-center gap-x-2">
+       class="text-sm font-semibold px-6 py-3 border border-slate-300 hover:bg-white rounded-3xl inline-flex items-center justify-center gap-x-2">
         <span>Today's Top 100 from Google News</span>
         <i class="fa-brands fa-google text-xs" aria-hidden="true"></i>
     </a>
@@ -256,8 +267,8 @@
 
     <!-- Case Database Section -->
     <div id="cases" class="bg-white border-t border-b border-slate-200 py-12">
-        <div class="max-w-screen-2xl mx-auto px-8">
-            <div class="flex items-end justify-between mb-8">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
                 <div>
                     <span class="text-blue-700 font-semibold tracking-widest text-sm">COMPREHENSIVE DATABASE</span>
                     <h2 class="section-header">Key Cases &amp; Precedents</h2>
@@ -265,9 +276,9 @@
                     <p id="cases-status" class="text-xs text-slate-500 mt-2">New federal appellate and Supreme Court rulings are added automatically every day.</p>
                 </div>
                 
-                <div class="hidden md:block">
+                <div class="w-full md:w-auto">
                     <input id="case-search" type="text" placeholder="Search cases..." 
-                           class="w-80 px-4 py-3 border border-slate-300 rounded-3xl text-sm focus:outline-none focus:border-blue-600">
+                           class="w-full md:w-80 px-4 py-3 border border-slate-300 rounded-3xl text-sm focus:outline-none focus:border-blue-600">
                 </div>
             </div>
 
@@ -278,7 +289,7 @@
     </div>
 
     <!-- Resources & Sources -->
-    <div id="resources" class="max-w-screen-2xl mx-auto px-8 py-14">
+    <div id="resources" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div>
             <h2 class="section-header mb-3">Primary Sources &amp; Partners</h2>
             <p class="text-slate-600 mb-2 max-w-3xl">Media Law News aggregates live feeds from these trusted organizations and official court records.</p>
@@ -551,7 +562,7 @@
 
     <!-- Footer / Disclaimer -->
     <footer class="bg-slate-900 text-slate-400 text-sm">
-        <div class="max-w-screen-2xl mx-auto px-8 py-10">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="flex flex-col md:flex-row gap-y-6 justify-between items-start md:items-center">
                 <div>
                     <div class="flex items-center gap-x-2 mb-1">
@@ -570,17 +581,17 @@
 
     <!-- Case Detail Modal -->
     <div id="case-modal" onclick="if (event.target.id === 'case-modal') hideCaseModal()" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-        <div onclick="event.stopImmediatePropagation()" class="case-modal bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] overflow-hidden shadow-2xl">
-            <div class="px-8 pt-8 pb-6 border-b flex justify-between items-start">
-                <div>
+        <div onclick="event.stopImmediatePropagation()" class="case-modal bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="px-5 sm:px-8 pt-6 sm:pt-8 pb-5 sm:pb-6 border-b flex justify-between items-start gap-4">
+                <div class="min-w-0">
                     <div id="modal-category" class="category-tag inline-block mb-3"></div>
-                    <h3 id="modal-title" class="text-3xl font-bold tracking-tight pr-8"></h3>
+                    <h3 id="modal-title" class="text-2xl sm:text-3xl font-bold tracking-tight sm:pr-8 break-words"></h3>
                     <div id="modal-citation" class="text-slate-500 mt-1 font-mono text-sm"></div>
                 </div>
                 <button type="button" aria-label="Close case details" onclick="hideCaseModal()" class="text-3xl leading-none text-slate-400 hover:text-slate-600">&times;</button>
             </div>
             
-            <div class="p-8 overflow-auto max-h-[55vh]">
+            <div class="p-5 sm:p-8 overflow-auto max-h-[55vh]">
                 <div id="modal-holding" class="prose prose-slate max-w-none text-[15px]"></div>
                 
                 <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
@@ -595,8 +606,8 @@
                 </div>
             </div>
             
-            <div class="px-8 py-5 border-t bg-slate-50 flex items-center justify-between">
-                <div class="flex items-center gap-x-3 text-xs">
+            <div class="px-5 sm:px-8 py-4 sm:py-5 border-t bg-slate-50 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span id="modal-date" class="font-medium"></span>
                     <span class="text-slate-300">•</span>
                     <span id="modal-court" class="text-slate-600"></span>
@@ -613,9 +624,9 @@
     </div>
 
     <!-- Subscribe Modal -->
-    <div id="subscribe-modal" onclick="if (event.target.id === 'subscribe-modal') hideSubscribeModal()" class="hidden fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-6">
-        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-md w-full p-8">
-            <div class="flex justify-between mb-4">
+    <div id="subscribe-modal" onclick="if (event.target.id === 'subscribe-modal') hideSubscribeModal()" class="hidden fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4 sm:p-6">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8">
+            <div class="flex justify-between gap-4 mb-4">
                 <div>
                     <h4 class="font-bold text-2xl">Stay Informed</h4>
                     <p class="text-slate-600">Weekly curated digest of media &amp; First Amendment cases</p>
@@ -1141,9 +1152,9 @@
             filteredNews.forEach(item => {
                 const permalink = articleUrl(item);
                 const card = document.createElement('div');
-                card.className = `legal-card bg-white border border-slate-200 rounded-3xl p-6 flex flex-col h-full`;
+                card.className = `legal-card bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 flex flex-col h-full min-w-0`;
                 card.innerHTML = `
-                    <div class="flex justify-between items-start mb-4">
+                    <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
                         <span class="category-tag ${getCategoryColor(item.category)}">${escapeHTML(item.categoryLabel)}</span>
                         <span class="text-xs text-slate-500 font-mono">${item.live ? '<span class="text-red-600 font-semibold mr-1">● LIVE</span>' : ''}${formatDate(item.date)}</span>
                     </div>
@@ -1154,9 +1165,9 @@
                     
                     <p class="text-sm text-slate-600 line-clamp-3 flex-grow">${escapeHTML(item.summary)}</p>
                     
-                    <div class="mt-5 pt-4 border-t flex items-center justify-between text-xs">
-                        <div class="text-slate-500">${escapeHTML(item.source)}</div>
-                        <div class="flex items-center gap-x-1">
+                    <div class="mt-5 pt-4 border-t flex items-center justify-between gap-3 text-xs">
+                        <div class="text-slate-500 min-w-0 truncate">${escapeHTML(item.source)}</div>
+                        <div class="flex items-center gap-x-1 shrink-0">
                             ${permalink
                                 ? `<a href="${escapeHTML(permalink)}" aria-label="Read article: ${escapeHTML(item.title)}" class="font-semibold text-blue-700 hover:text-blue-800 flex items-center gap-x-1">
                                     <span>Read article</span>
@@ -1242,12 +1253,12 @@
                 const holding = item.holding.length > 165 ? item.holding.substring(0, 165) + '...' : item.holding;
 
                 card.innerHTML = `
-                    <div class="flex justify-between mb-4">
+                    <div class="flex flex-wrap justify-between gap-2 mb-4">
                         <span class="category-tag ${getCategoryColor(item.category)}">${escapeHTML(item.categoryLabel)}</span>
                         <span class="font-mono text-xs text-slate-500">${item.recent ? '<span class="text-red-600 font-semibold mr-1">● NEW</span>' : ''}${escapeHTML(item.date)}</span>
                     </div>
                     
-                    <h3 class="font-bold text-lg tracking-tight leading-none mb-2">${escapeHTML(item.title)}</h3>
+                    <h3 class="font-bold text-lg tracking-tight leading-tight mb-2 break-words">${escapeHTML(item.title)}</h3>
                     <div class="font-mono text-xs text-slate-500 mb-4">${escapeHTML(item.citation)}${item.recent ? ' · ' + escapeHTML(item.court) : ''}</div>
                     
                     <p class="text-sm text-slate-600 line-clamp-3 flex-grow">${escapeHTML(holding)}</p>
@@ -1340,14 +1351,14 @@
 
             const modalHTML = `
                 <div onclick="this.remove()" class="fixed inset-0 bg-black/70 z-[120] flex items-center justify-center p-4">
-                    <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden">
-                        <div class="p-8">
-                            <div class="flex justify-between">
+                    <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                        <div class="p-5 sm:p-8">
+                            <div class="flex flex-wrap justify-between gap-2">
                                 <span class="category-tag ${getCategoryColor(item.category)}">${escapeHTML(item.categoryLabel)}</span>
                                 <span class="text-sm text-slate-500">${formatDate(item.date)}</span>
                             </div>
                             
-                            <h2 class="text-2xl font-bold tracking-tight mt-4 mb-4">${escapeHTML(item.title)}</h2>
+                            <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-4 mb-4 break-words">${escapeHTML(item.title)}</h2>
                             
                             <div class="prose prose-slate max-w-none text-[15px]">
                                 <p>${escapeHTML(item.summary)}</p>
@@ -1355,7 +1366,7 @@
                             </div>
                         </div>
                         
-                        <div class="px-8 py-5 bg-slate-50 border-t flex items-center justify-between text-sm">
+                        <div class="px-5 sm:px-8 py-4 sm:py-5 bg-slate-50 border-t flex flex-col sm:flex-row gap-3 sm:items-center justify-between text-sm">
                             <div class="text-slate-600">Source: <span class="font-medium">${escapeHTML(item.source)}</span></div>
                             <a href="${escapeHTML(safeUrl(item.link))}" target="_blank" rel="noopener noreferrer" aria-label="Read full coverage at ${escapeHTML(item.source)} (opens in a new tab): ${escapeHTML(item.title)}" class="font-semibold flex items-center gap-x-2 text-blue-700">
                                 Read full coverage <i class="fa-solid fa-external-link-alt ml-1" aria-hidden="true"></i>
@@ -1460,13 +1471,16 @@
             }
             const menu = document.createElement('div');
             menu.id = 'mobile-menu';
-            menu.className = 'md:hidden absolute top-full left-0 right-0 bg-white border-b border-slate-200 p-6 flex flex-col gap-4 text-sm font-medium';
+            menu.className = 'lg:hidden absolute top-full left-0 right-0 bg-white border-b border-slate-200 shadow-lg px-4 sm:px-6 py-4 flex flex-col text-base font-medium max-h-[calc(100vh-4rem)] overflow-y-auto';
             menu.innerHTML = `
-                <a href="#news" onclick="this.parentElement.remove()">News Feed</a>
-                <a href="#cases" onclick="this.parentElement.remove()">Cases &amp; Precedents</a>
-                <a href="google-news.html">Google News Daily</a>
-                <a href="/category/">Categories</a>
-                <a href="/archive/">Archive</a>
+                <a href="#news" class="py-3 border-b border-slate-100" onclick="this.parentElement.remove()">News Feed</a>
+                <a href="#cases" class="py-3 border-b border-slate-100" onclick="this.parentElement.remove()">Cases &amp; Precedents</a>
+                <a href="google-news.html" class="py-3 border-b border-slate-100">Google News Daily</a>
+                <a href="/category/" class="py-3 border-b border-slate-100">Categories</a>
+                <a href="/archive/" class="py-3 border-b border-slate-100">Archive</a>
+                <button type="button" class="mt-4 w-full flex items-center justify-center gap-x-2 px-5 py-3 bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold rounded-3xl" onclick="this.parentElement.remove(); showSubscribeModal()">
+                    <i class="fa-solid fa-envelope" aria-hidden="true"></i><span>Get Daily Digest</span>
+                </button>
             `;
             document.querySelector('nav').appendChild(menu);
         }
