@@ -40,7 +40,12 @@ export async function signUp(input: SignupInput, base: string): Promise<SignupRe
 
   const [existing] = await db.select().from(subscribers).where(eq(subscribers.email, email)).limit(1)
   if (existing?.status === 'active') return { ok: true, state: 'already-active' }
-  if (existing?.status === 'pending') return { ok: true, state: 'already-pending' }
+  if (existing?.status === 'pending') {
+    // Signing up again while pending re-sends the administrator's notification,
+    // so a signup whose first notification failed isn't stuck unseen.
+    await notifyAdmin(existing, base)
+    return { ok: true, state: 'already-pending' }
+  }
 
   // New signup, or someone who previously unsubscribed / was declined signing up again.
   const values = { name, email, topics, status: 'pending', reviewToken: token(), unsubscribeToken: token(), reviewedAt: null }
@@ -48,8 +53,18 @@ export async function signUp(input: SignupInput, base: string): Promise<SignupRe
     ? await db.update(subscribers).set({ ...values, createdAt: new Date() }).where(eq(subscribers.id, existing.id)).returning()
     : await db.insert(subscribers).values(values).returning()
 
-  await sendEmail(adminNotification(row, base))
+  await notifyAdmin(row, base)
   return { ok: true, state: 'pending' }
+}
+
+// The signup is already saved, so a failed notification must not turn into an
+// error for the reader. It is logged, and re-sent if they sign up again.
+async function notifyAdmin(row: Subscriber, base: string): Promise<void> {
+  try {
+    await sendEmail(adminNotification(row, base))
+  } catch (error) {
+    console.error(`[subscribe] could not notify ${ADMIN_ADDRESS} about signup #${row.id}`, error)
+  }
 }
 
 export async function findForReview(id: number, reviewToken: string): Promise<Subscriber | undefined> {
