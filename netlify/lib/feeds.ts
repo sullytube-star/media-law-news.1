@@ -59,7 +59,6 @@ export const FEEDS: { url: string; source: string; format?: FeedFormat; onTopic?
   { url: 'https://completemusicupdate.com/feed/', source: 'CMU' },
   { url: 'https://www.digitalmusicnews.com/feed/', source: 'Digital Music News' },
   { url: 'https://www.billboard.com/t/live-nation/feed/', source: 'Billboard Live Nation' },
-  { url: 'https://broadwaynews.com/feed/', source: 'Broadway News' },
   { url: 'https://www.mandellpc.com/news', source: 'Mandell P.C.', format: 'mandell-html' },
   // Courthouse News Service site-wide feed covers all news, so it is filtered to on-topic stories.
   { url: 'https://www.courthousenews.com/feed/', source: 'Courthouse News', onTopic: true },
